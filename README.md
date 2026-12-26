@@ -1,14 +1,30 @@
-# Xuan · FPGA 与嵌入式开发
+![Xuan · FPGA 与嵌入式系统](banner.svg)
 
-电子信息工程本科 · 2027 届 · 深圳优先 · 可全职实习或毕业入职
+**[作品集与双核回放](https://kgkjkjkk.github.io/#lab)　·　[技术简历](https://kgkjkjkk.github.io/resume.html)　·　[English](https://github.com/kgkjkjkk/kgkjkjkk/blob/main/README.en.md)**
 
-*Electronics and Information Engineering ’27 · Open to internships and graduate roles in FPGA verification and embedded development.*
+电子信息工程本科，2027 届。方向为 FPGA 设计验证与嵌入式开发。可全职实习或毕业入职，深圳优先。
 
-| 项目 | 我关注的问题 | 进度 |
-| :--- | :--- | :--- |
-| [RV32I 五级流水线](https://github.com/kgkjkjkk/rv32i-pipeline) | 哪些指令需要暂停一拍？ | [冒险单元回归通过](https://github.com/kgkjkjkk/rv32i-pipeline/actions/runs/51967839934) |
-| [STM32 环境监测](https://github.com/kgkjkjkk/stm32f401-env-monitor) | 传感器掉线后，怎样避免显示过期读数？ | [7 项模拟测试通过](https://github.com/kgkjkjkk/stm32f401-env-monitor/actions/runs/51968010492) |
-| CleanWeather | 怎样对照两个来源的逐小时降水概率？ | 已做真机测试 |
+我在做两个方向的验证。处理器里，我追踪一条指令在第几个周期写回了什么值。传感器掉线时，我检查显示和通信任务能否及时识别过期数据。
+
+**数字设计**　`Verilog` `Vivado` `Icarus Verilog`　 **嵌入式**　`C` `STM32` `FreeRTOS`　 **测试**　`Python` `GitHub Actions`
+
+| 项目 | 可以查看的内容 | 自动测试 |
+| --- | --- | --- |
+| [RV32I 双核](https://github.com/kgkjkjkk/rv32i-pipeline) | 38 种正常退休指令及两种终止异常 | [![RV32I cores CI](https://github.com/kgkjkjkk/rv32i-pipeline/actions/workflows/rtl.yml/badge.svg)](https://github.com/kgkjkjkk/rv32i-pipeline/actions/runs/52024448824) |
+| [STM32 环境监测](https://github.com/kgkjkjkk/stm32f401-env-monitor) | FreeRTOS 移植层、Modbus RTU 与模拟总线 | [![STM32 monitor CI](https://github.com/kgkjkjkk/stm32f401-env-monitor/actions/workflows/test.yml/badge.svg)](https://github.com/kgkjkjkk/stm32f401-env-monitor/actions/runs/52024380349) |
+| [SmartMist 四层主控](https://github.com/kgkjkjkk/smartmist-control) | V7.0 设计摘要与独立控制测试 | [![SmartMist board CI](https://github.com/kgkjkjkk/smartmist-control/actions/workflows/test.yml/badge.svg)](https://github.com/kgkjkjkk/smartmist-control/actions/runs/51969850371) |
+| [FPGA 串口](https://github.com/kgkjkjkk/fpga-uart-fifo) | 8N1 回环、溢出与错误停止位 | [![UART FIFO CI](https://github.com/kgkjkjkk/fpga-uart-fifo/actions/workflows/test.yml/badge.svg)](https://github.com/kgkjkjkk/fpga-uart-fifo/actions/runs/51969717265) |
+| [双麦克风分析](https://github.com/kgkjkjkk/dual-mic-lab) | 合成 PCM 电平差、反相与静音 | [![Dual mic lab CI](https://github.com/kgkjkjkk/dual-mic-lab/actions/workflows/test.yml/badge.svg)](https://github.com/kgkjkjkk/dual-mic-lab/actions/runs/51969847338) |
+| [降水概率对照](https://github.com/kgkjkjkk/weather-compare-lab) | 时区对齐与缺报处理，使用模拟数据 | [![Weather comparison CI](https://github.com/kgkjkjkk/weather-compare-lab/actions/workflows/test.yml/badge.svg)](https://github.com/kgkjkjkk/weather-compare-lab/actions/runs/51969848831) |
+
+## 从 128 个种子看流水线性能
+
+相同的内存背压配置下，每颗核执行 65,861 条正常退休指令。参考核用了 1,059,802 周期，流水核用了 834,993 周期，模拟周期减少 **21.21%**。[复算脚本](https://github.com/kgkjkjkk/rv32i-pipeline/blob/main/evidence/compare.py) · [定向程序回放](https://kgkjkjkk.github.io/#lab)
+
+原工程 Basys 3 目标频率 25 MHz，布线后建立裕量 +20.756 ns、保持裕量 +0.023 ns。[时序与资源摘录](https://github.com/kgkjkjkk/rv32i-pipeline/blob/main/evidence/g6-routed.txt) · 实板冷启动与温复位待验证。
+
+<details>
+<summary>技术笔记 · 为什么 ADD 和 ADDI 的暂停条件不同？</summary>
 
 ## RV32I · 同一个 5，为什么只有一条指令要等？
 
@@ -27,7 +43,7 @@
 
 图中是 `add` 的预期时序。第四拍检查 PC 和 IF/ID 是否保持、ID/EX 是否插入气泡。第五拍检查 MEM/WB 前递，最后用单周期核的结果核对写回值。
 
-**处理器验证**　[冒险单元](https://github.com/kgkjkjkk/rv32i-pipeline/blob/main/rtl/pipeline/rv32i_hazard_unit.v)已通过[测试台](https://github.com/kgkjkjkk/rv32i-pipeline/blob/main/tb/tb_rv32i_hazard_unit.v)的 2,048 组译码、262,144 组前递与 8,192 组随机测试。实现后时序与 Basys 3 上板结果待核验。
+**处理器验证**　[冒险单元](https://github.com/kgkjkjkk/rv32i-pipeline/blob/main/rtl/pipeline/rv32i_hazard_unit.v)已通过[测试台](https://github.com/kgkjkjkk/rv32i-pipeline/blob/main/tb/tb_rv32i_hazard_unit.v)的 2,048 组译码、262,144 组前递与 8,192 组随机测试。
 
 <details>
 <summary><strong>复现 Python 示例 · Run the standalone model</strong></summary>
@@ -48,22 +64,16 @@ PASS: 65,536 generated cases | 2,945 stalls | 62,591 runs
 
 </details>
 
-## STM32 · 传感器断开后，屏幕应该显示什么？
+</details>
 
-`C` · `NUCLEO-F401RE` · `I²C` · `UART`
+## STM32 · 断开传感器后如何处理？
 
-[AHT20 采集模块](https://github.com/kgkjkjkk/stm32f401-env-monitor/blob/main/monitor.c)每轮都返回新的采样编号和状态。只有状态为 `OK` 时，应用才使用温湿度数值。核心代码已通过 Cortex-M4 目标编译，[模拟总线测试](https://github.com/kgkjkjkk/stm32f401-env-monitor/blob/main/test.c)覆盖超时、坏帧与恢复。HAL 联编、实板采样、BMP280、OLED 与 UART 集成仍待完成。
+采样任务将序号、有效状态和数值写入队列。显示与 Modbus 任务只有在状态有效时才读取温湿度。已通过 7 个传感器模拟场景和 86,400 次模拟轮询，完成 Cortex-M4 目标编译与部分链接。[移植边界](https://github.com/kgkjkjkk/stm32f401-env-monitor/tree/main/port) · [实测计划](https://github.com/kgkjkjkk/stm32f401-env-monitor/blob/main/bench.md)
 
-| 待测场景 | 验收标准 |
-| --- | --- |
-| 正常采样 | 对照同一采样编号，屏幕与串口读数按相同精度显示时一致 |
-| 传感器断开 | 通信超时后，串口报告错误，屏幕标记旧读数失效 |
-| 恢复连接 | 无需手动复位，收到首个有效样本后清除错误并刷新屏幕 |
+## 下一阶段
 
-*Prototype in progress. Hardware tests will cover display consistency, timeout handling and recovery after reconnection.*
+- **FPGA**　采集 Basys 3 启动签名和温复位波形。
+- **STM32**　完成板级配置、显示与收发器接入，再进行 24 小时实测。
+- **SmartMist**　复核四层主控板，分阶段记录装配、上电与故障保护。
 
-## CleanWeather · 通勤天气应用
-
-我为日常通勤做了一款 Android 应用，可以对照两个来源的降水概率、查看逐小时温度曲线，也可以从桌面组件查看天气。已在手机上检查定位、空气质量显示和后台刷新。
-
-*Personal Android weather app with hourly temperature trends, two precipitation forecasts and a home-screen widget.*
+CleanWeather 为自用 Android 项目，公开示例仅演示双源降水对照。更多项目活动见下方 GitHub 贡献图。
