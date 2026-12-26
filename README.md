@@ -6,8 +6,8 @@
 
 | 项目 | 我关注的问题 | 进度 |
 | :--- | :--- | :--- |
-| RV32I 五级流水线 | 哪些指令需要暂停一拍？ | [查看 Python 示例](https://github.com/kgkjkjkk/kgkjkjkk/blob/main/examples/load_use.py) |
-| STM32 环境监测 | 传感器掉线后，怎样避免显示过期读数？ | 原型搭建中 |
+| [RV32I 五级流水线](https://github.com/kgkjkjkk/rv32i-pipeline) | 哪些指令需要暂停一拍？ | [冒险单元回归通过](https://github.com/kgkjkjkk/rv32i-pipeline/actions/runs/51967839934) |
+| [STM32 环境监测](https://github.com/kgkjkjkk/stm32f401-env-monitor) | 传感器掉线后，怎样避免显示过期读数？ | [7 项模拟测试通过](https://github.com/kgkjkjkk/stm32f401-env-monitor/actions/runs/51968010492) |
 | CleanWeather | 怎样对照两个来源的逐小时降水概率？ | 已做真机测试 |
 
 ## RV32I · 同一个 5，为什么只有一条指令要等？
@@ -27,7 +27,7 @@
 
 图中是 `add` 的预期时序。第四拍检查 PC 和 IF/ID 是否保持、ID/EX 是否插入气泡。第五拍检查 MEM/WB 前递，最后用单周期核的结果核对写回值。
 
-**处理器验证**　阶段性行为仿真已通过，load-use 回归覆盖 2,048 组输入。实现后时序与 Basys 3 上板结果待核验。
+**处理器验证**　[冒险单元](https://github.com/kgkjkjkk/rv32i-pipeline/blob/main/rtl/pipeline/rv32i_hazard_unit.v)已通过[测试台](https://github.com/kgkjkjkk/rv32i-pipeline/blob/main/tb/tb_rv32i_hazard_unit.v)的 2,048 组译码、262,144 组前递与 8,192 组随机测试。实现后时序与 Basys 3 上板结果待核验。
 
 <details>
 <summary><strong>复现 Python 示例 · Run the standalone model</strong></summary>
@@ -52,7 +52,7 @@ PASS: 65,536 generated cases | 2,945 stalls | 62,591 runs
 
 `C` · `NUCLEO-F401RE` · `I²C` · `UART`
 
-我正在搭建温湿度与气压采集原型。计划用 I²C 连接 AHT20、BMP280 和 SSD1306，通过 UART 记录采样编号、读数和错误状态。
+[AHT20 采集模块](https://github.com/kgkjkjkk/stm32f401-env-monitor/blob/main/monitor.c)每轮都返回新的采样编号和状态。只有状态为 `OK` 时，应用才使用温湿度数值。核心代码已通过 Cortex-M4 目标编译，[模拟总线测试](https://github.com/kgkjkjkk/stm32f401-env-monitor/blob/main/test.c)覆盖超时、坏帧与恢复。HAL 联编、实板采样、BMP280、OLED 与 UART 集成仍待完成。
 
 | 待测场景 | 验收标准 |
 | --- | --- |
