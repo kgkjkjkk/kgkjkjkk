@@ -1,40 +1,69 @@
-# Xuan · 嵌入式与 FPGA
+# Xuan · FPGA 与嵌入式开发
 
-电子信息工程本科，2027 届。寻找嵌入式开发、FPGA 设计与验证实习或全职机会，深圳优先。
+电子信息工程本科 · 2027 届 · 深圳优先 · 可全职实习或毕业入职
 
-*Electronics and Information Engineering, Class of 2027. Open to internships and full-time roles in embedded systems and FPGA verification.*
+*Electronics and Information Engineering ’27 · Open to internships and graduate roles in FPGA verification and embedded development.*
 
-## RV32I 处理器 · Verilog / Vivado / Basys 3
+| 项目 | 我关注的问题 | 进度 |
+| :--- | :--- | :--- |
+| RV32I 五级流水线 | 哪些指令需要暂停一拍？ | [查看 Python 示例](https://github.com/kgkjkjkk/kgkjkjkk/blob/main/examples/load_use.py) |
+| STM32 环境监测 | 传感器掉线后，怎样避免显示过期读数？ | 原型搭建中 |
+| CleanWeather | 怎样对照两个来源的逐小时降水概率？ | 已做真机测试 |
 
-我用单周期核的执行结果对照五级流水线核，重点检查前递、暂停和冲刷。最容易看出暂停逻辑是否正确的，是下面两条连续指令。
+## RV32I · 同一个 5，为什么只有一条指令要等？
 
-```asm
-lw  x5, 0(x1)
-add x6, x5, x2
+`Verilog` · `Vivado` · `Basys 3`
+
+假设上一条指令是 `lw x5, 0(x1)`。下面两个片段分别测试，观察下一条指令如何使用数字 5。
+
+| 紧随其后的指令 | 结果 | 原因 |
+| --- | --- | --- |
+| `add x6, x2, x5` | 暂停一拍 | 第二个源操作数来自刚加载的寄存器 x5 |
+| `addi x6, x2, 5` | 直接执行 | 5 是立即数，指令只读取 x2 |
+
+两条指令的第 24 至 20 位都是 `00101`。如果冒险单元只比较这五位，第二条也会被误拦。因此我会先看译码结果，确认指令实际读取哪些寄存器。
+
+![五级流水线预期时序，第四拍暂停译码并插入气泡，第五拍将加载值前递到执行级](pipeline.svg)
+
+图中用 `x5` 作第一个源操作数，暂停规则相同。第四拍检查 PC 和 IF/ID 是否保持、ID/EX 是否插入气泡。第五拍检查 MEM/WB 前递，最后用单周期核的结果核对写回值。
+
+**处理器验证**　阶段性行为仿真已通过，load-use 回归覆盖 2,048 组输入。实现后时序与 Basys 3 上板结果待核验。
+
+<details>
+<summary><strong>复现 Python 示例 · Run the standalone model</strong></summary>
+
+下载 [load_use.py](https://github.com/kgkjkjkk/kgkjkjkk/blob/main/examples/load_use.py)，在文件所在目录运行。只需 Python 3.8 或更高版本。
+
+```sh
+python load_use.py
 ```
 
-![五级流水线设计示意，第四拍暂停译码并向执行级插入气泡，第五拍从 MEM/WB 前递加载值](pipeline.svg)
+```text
+PASS: 65,536 generated cases | 2,945 stalls | 62,591 runs
+```
 
-在这套设计中，第四拍结束时才拿到加载值。我会在波形中检查 PC 和 IF/ID 是否保持、ID/EX 是否插入气泡。第五拍再看加法器是否从 MEM/WB 拿到新的 `x5`，最后核对 `x6` 的写回值。上图展示预期时序。
+模型固定前一条指令为 LW，枚举 32 个目的寄存器、32 个 rs1 编号，以及 32 个 rs2 编号或立即数低五位。它还检查了写入 x0 时不应触发暂停的情况。
 
-**进度**　阶段性行为仿真已通过，load-use 冒险回归覆盖 2,048 组输入。实现后时序和 Basys 3 上板结果待核验。
+*This standalone Python model checks ADD and ADDI after LW. Its case count is separate from the RTL regression.*
 
-*The load-use regression covers 2,048 input combinations. Post-implementation timing and board results still need verification.*
+</details>
 
-## STM32 环境监测 · C / NUCLEO-F401RE
+## STM32 · 传感器断开后，屏幕应该显示什么？
 
-正在搭建温湿度与气压采集原型，计划通过 I²C 连接 AHT20、BMP280 和 SSD1306，用 UART 记录每轮采样的读数与错误状态。
+`C` · `NUCLEO-F401RE` · `I²C` · `UART`
 
-| 待测场景 | 如何判断通过 |
+我正在搭建温湿度与气压采集原型。计划用 I²C 连接 AHT20、BMP280 和 SSD1306，通过 UART 记录采样编号、读数和错误状态。
+
+| 待测场景 | 验收标准 |
 | --- | --- |
-| 正常采样 | 同一采样周期内，OLED 与串口读数按相同精度显示时一致 |
-| 传感器断开 | 超时后串口报告错误，屏幕标记旧数据失效 |
-| 恢复连接 | 无需手动复位即可重新采样，首个有效样本到达后清除错误 |
+| 正常采样 | 对照同一采样编号，屏幕与串口读数按相同精度显示时一致 |
+| 传感器断开 | 通信超时后，串口报告错误，屏幕标记旧读数失效 |
+| 恢复连接 | 无需手动复位，收到首个有效样本后清除错误并刷新屏幕 |
 
-*Prototype in progress. Hardware tests will check display consistency, timeout handling and recovery after reconnection.*
+*Prototype in progress. Hardware tests will cover display consistency, timeout handling and recovery after reconnection.*
 
-## Android 天气应用 · CleanWeather
+## CleanWeather · 通勤天气应用
 
-为日常通勤做的自用应用。可以查看逐小时温度曲线、对照两个来源的降水概率，或从桌面组件查看天气。我在手机上测试过定位、空气质量显示和后台刷新。
+我为日常通勤做了一款 Android 应用，可以对照两个来源的降水概率、查看逐小时温度曲线，也可以从桌面组件查看天气。已在手机上检查定位、空气质量显示和后台刷新。
 
 *Personal Android weather app with hourly temperature trends, two precipitation forecasts and a home-screen widget.*
