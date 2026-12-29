@@ -2,11 +2,18 @@
 
 **[作品集与双核回放](https://kgkjkjkk.github.io/#lab)　·　[技术简历](https://kgkjkjkk.github.io/resume.html)　·　[English](https://github.com/kgkjkjkk/kgkjkjkk/blob/main/README.en.md)**
 
-电子信息工程本科，2027 届。方向为 FPGA 设计验证与嵌入式开发。可全职实习或毕业入职，深圳优先。
+电子信息工程本科，2027 届。求职方向为嵌入式开发、硬件研发与 FPGA 验证。可全职实习或毕业入职，深圳优先。
 
-我在做两个方向的验证。处理器里，我追踪一条指令在第几个周期写回了什么值。传感器掉线时，我检查显示和通信任务能否及时识别过期数据。
 
-**数字设计**　`Verilog` `Vivado` `Icarus Verilog`　 **嵌入式**　`C` `STM32` `FreeRTOS`　 **测试**　`Python` `GitHub Actions`
+**硬件设计**　`KiCad` `PCB`　 **数字设计**　`Verilog` `Vivado` `Icarus Verilog`　 **嵌入式**　`C` `STM32` `FreeRTOS`　 **测试**　`Python` `GitHub Actions`
+
+### [STM32F401 四层扩展板 · 交互走线图](https://kgkjkjkk.github.io/#board)
+
+为 NUCLEO-F401RE 设计了 72 × 75 mm 的扩展板。点击板图上的 I²C、I²S 或 ADC，可以沿走线查看传感器、麦克风和模拟输入对应的引脚。
+
+布线检查时发现，J3 和 J4 的 SCL、SDA 顺序相同，电源和地却正好相反。两组接口需要按信号名接线。当前 KiCad 规则下 ERC 和 DRC 均无报错，未连接焊盘为 0。下一步用 1∶1 纸样核对排座位置，再检查底面焊脚净空。尚未投板或上电。
+
+## 源码与自动测试
 
 | 项目 | 可以查看的内容 | 自动测试 |
 | --- | --- | --- |
