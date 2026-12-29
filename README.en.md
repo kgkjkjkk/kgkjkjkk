@@ -2,7 +2,11 @@
 
 **[中文](https://github.com/kgkjkjkk/kgkjkjkk/blob/main/README.md) · [Interactive portfolio](https://kgkjkjkk.github.io/) · [Print résumé (Chinese)](https://kgkjkjkk.github.io/resume.html)**
 
-Electronics and Information Engineering, class of 2027. I am looking for FPGA verification or embedded engineering internships and graduate roles, preferably in Shenzhen.
+Electronics and Information Engineering, class of 2027. I am looking for embedded development, hardware design or FPGA verification internships and graduate roles, preferably in Shenzhen.
+
+### [Explore the STM32F401 expansion board](https://kgkjkjkk.github.io/#board)
+
+I routed a four-layer, 72 × 75 mm board for the NUCLEO-F401RE. Select I²C, I²S or ADC to highlight the actual traces. J3 and J4 share the same bus but reverse the supply and ground pins. KiCad reported no ERC or DRC violations under the configured rules. Mechanical fit and power checks are pending before fabrication.
 
 | Project | Evidence | CI |
 | --- | --- | --- |
